@@ -9,15 +9,10 @@ echo GitHub 로그인이 나오면 seonghyeoghong521-droid 계정으로 로그�
 git -c safe.directory="%DAWN_REPO%" fetch origin
 if errorlevel 1 goto failed
 git -c safe.directory="%DAWN_REPO%" show-ref --verify --quiet refs/remotes/origin/main
-if errorlevel 1 goto settings
+if errorlevel 1 goto upload
 git -c safe.directory="%DAWN_REPO%" -c user.name="DAWN Web Build" -c user.email="dawn-build@localhost" merge --allow-unrelated-histories --no-edit origin/main
 if errorlevel 1 goto conflict
-:settings
-echo.
-echo 브라우저에서 Settings - Pages - Source를 GitHub Actions로 선택하세요.
-start "" "https://github.com/seonghyeoghong521-droid/dawn-arena/settings/pages"
-echo 설정했으면 이 창으로 돌아와 아무 키나 누르세요.
-pause >nul
+:upload
 git -c safe.directory="%DAWN_REPO%" push -u origin main
 if errorlevel 1 goto failed
 echo.

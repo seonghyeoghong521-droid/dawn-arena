@@ -13,6 +13,8 @@ Unity 웹 빌드로 실행하는 길드 전투 시뮬레이터.
 
 ## 업데이트
 
-Unity 최신 웹 빌드 후 프로젝트의 `Reference/PrepareGitHubPages.py`를 실행하고 이 저장소 변경을 올립니다. `main`에 올리면 같은 플레이 링크가 업데이트됩니다.
+새 웹 빌드가 준비되면 바탕화면의 `여명 업데이트.cmd` 또는 이 폴더의 `UPLOAD.cmd`를 더블클릭합니다. GitHub 로그인이 뜨면 로그인하고, Actions의 최신 작업이 초록색이 되면 같은 플레이 링크에서 새 버전을 사용할 수 있습니다.
+
+[자세한 업데이트 방법](UPDATE.md) · [플레이하기](https://seonghyeoghong521-droid.github.io/dawn-arena/) · [배포 상태](https://github.com/seonghyeoghong521-droid/dawn-arena/actions)
 
 `site/`에는 실행에 필요한 웹 파일만 들어갑니다. Unity 프로젝트 원본은 별도로 보관합니다.
