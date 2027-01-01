@@ -1,0 +1,31 @@
+{
+  "buildStatus": "succeeded 2027-01-01T03:24:03.4944887Z",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 3170,
+      "sha256": "4af64a44f1547def0cefdf00abfd81f8388a38ebeb485375b947ab0062ddfa9a"
+    },
+    {
+      "path": "Build/2f46cf61ea2e463630a0ba8078d96d4d.data.unityweb",
+      "bytes": 78599666,
+      "sha256": "55b30fb4747f4336409dd261df3c0a55224478588538e148611d9ffa64f1a887"
+    },
+    {
+      "path": "Build/3324ab8362847fd20fa3262e19156e54.framework.js.unityweb",
+      "bytes": 90510,
+      "sha256": "33529706a685e3a3556dac7c5ef98f484434ddb2991a0f9a92d0caeadea1ae90"
+    },
+    {
+      "path": "Build/2da2f791d839d0988841189ec63985d4.wasm.unityweb",
+      "bytes": 12165831,
+      "sha256": "b2d83190d952f7bb2bc1f83f61d9354b6424d54cf3c999675c80195425b61251"
+    },
+    {
+      "path": "Build/1ae95c5bc2ac63c6a4aa5177bc686d41.loader.js",
+      "bytes": 47866,
+      "sha256": "c4e39e93a213585da3f8ca84aa57981a733534728588d4f84c716ef3d56a4fcb"
+    }
+  ],
+  "totalBytes": 90907043
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#302016">
+  <title>여명 · DAWN</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#302016;color:#fff1d1;font-family:system-ui,sans-serif}
+    #game{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+    #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#302016;padding:24px;text-align:center}
+    h1{font-size:36px;margin:0}small{letter-spacing:6px;color:#d7b47b}progress{width:min(280px,80vw);height:16px;accent-color:#ffc83c}#message{font-size:14px;line-height:1.6;max-width:32em;white-space:pre-wrap}button{padding:12px 22px;border:0;border-radius:12px;background:#ffd344;color:#302016;font-size:16px;font-weight:bold}
+  </style>
+</head>
+<body>
+  <main id="game">
+    <canvas id="unity-canvas" tabindex="0" aria-label="여명 드래곤 전투 시뮬레이터"></canvas>
+    <section id="loading" role="status"><h1>여명</h1><small>DAWN</small><progress id="progress" max="1" value="0"></progress><div id="message">시뮬레이터를 불러오는 중</div><button id="retry" hidden>다시 불러오기</button></section>
+  </main>
+  <script>
+    const canvas=document.getElementById('unity-canvas'),loading=document.getElementById('loading'),message=document.getElementById('message'),retry=document.getElementById('retry');
+    retry.onclick=()=>location.reload();
+    function fail(text){message.textContent=text;document.getElementById('progress').hidden=true;retry.hidden=false;loading.style.display='flex';}
+    const config={
+      dataUrl:'Build/2f46cf61ea2e463630a0ba8078d96d4d.data.unityweb',frameworkUrl:'Build/3324ab8362847fd20fa3262e19156e54.framework.js.unityweb',codeUrl:'Build/2da2f791d839d0988841189ec63985d4.wasm.unityweb',
+      streamingAssetsUrl:'StreamingAssets',companyName:'Dawn',productName:'Dawn Arena',productVersion:'1.0',
+      matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),
+      showBanner:(text,type)=>{if(type==='error')fail('실행 중 문제가 발생했어요.\n'+text);}
+    };
+    const loader=document.createElement('script');loader.src='Build/1ae95c5bc2ac63c6a4aa5177bc686d41.loader.js';
+    loader.onload=()=>createUnityInstance(canvas,config,value=>{document.getElementById('progress').value=value;message.textContent='불러오는 중 · '+Math.round(value*100)+'%';}).then(instance=>{window.dawnUnity=instance;loading.style.display='none';}).catch(error=>fail('실행할 수 없어요. 최신 Chrome 또는 Safari에서 다시 열어주세요.\n'+String(error)));
+    loader.onerror=()=>fail('파일을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해주세요.');document.body.appendChild(loader);
+  </script>
+</body>
+</html>
