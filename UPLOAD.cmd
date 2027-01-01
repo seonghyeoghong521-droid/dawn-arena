@@ -11,17 +11,7 @@ if errorlevel 1 goto failed
 git -c safe.directory="%DAWN_REPO%" show-ref --verify --quiet refs/remotes/origin/main
 if errorlevel 1 goto settings
 git -c safe.directory="%DAWN_REPO%" -c user.name="DAWN Web Build" -c user.email="dawn-build@localhost" merge --allow-unrelated-histories --no-edit origin/main
-if not errorlevel 1 goto settings
-git -c safe.directory="%DAWN_REPO%" diff --name-only --diff-filter=U > ".git\dawn-conflicts.txt"
-findstr /v /x /c:"README.md" ".git\dawn-conflicts.txt" >nul
-if not errorlevel 1 goto conflict
-findstr /x /c:"README.md" ".git\dawn-conflicts.txt" >nul
-if errorlevel 1 goto failed
-git -c safe.directory="%DAWN_REPO%" checkout --ours -- README.md
-if errorlevel 1 goto failed
-git -c safe.directory="%DAWN_REPO%" add README.md
-git -c safe.directory="%DAWN_REPO%" -c user.name="DAWN Web Build" -c user.email="dawn-build@localhost" commit --no-edit
-if errorlevel 1 goto failed
+if errorlevel 1 goto conflict
 :settings
 echo.
 echo 브라우저에서 Settings - Pages - Source를 GitHub Actions로 선택하세요.
