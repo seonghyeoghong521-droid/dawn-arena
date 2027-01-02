@@ -22,18 +22,42 @@
     const canvas=document.getElementById('unity-canvas'),loading=document.getElementById('loading'),message=document.getElementById('message'),retry=document.getElementById('retry');
     retry.onclick=()=>location.reload();
     function fail(text){message.textContent=text;document.getElementById('progress').hidden=true;retry.hidden=false;loading.style.display='flex';}
+    // BEGIN DAWN RAW SCROLL INPUT
+    function bindDawnScroll(canvas,instance,events=window){
+      let active=null;
+      const send=(phase,id,x,y,dy=0,dx=0)=>{
+        const target=instance.Module.dawnScrollReceiver;if(!target)return;
+        const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+        instance.SendMessage(target,'ReceiveBrowserScroll',JSON.stringify({phase,pointer:id,x:(x-rect.left)/rect.width,y:(y-rect.top)/rect.height,dx,dy}));
+      };
+      const begin=(id,x,y)=>{active={id,x,y,drag:false};send('down',id,x,y);};
+      const move=(id,x,y,event)=>{if(!active||active.id!==id)return;const dx=x-active.x,dy=y-active.y;if(Math.abs(dy)>=8&&Math.abs(dy)>=Math.abs(dx))active.drag=true;if(active.drag&&event.cancelable)event.preventDefault();send('move',id,x,y);};
+      const end=(phase,id,x,y)=>{if(!active||active.id!==id)return;send(phase,id,x,y);active=null;};
+      if('PointerEvent' in events){
+        canvas.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.button>0)return;begin(e.pointerId,e.clientX,e.clientY);try{canvas.setPointerCapture(e.pointerId);}catch{}},{capture:true,passive:true});
+        events.addEventListener('pointermove',e=>move(e.pointerId,e.clientX,e.clientY,e),{capture:true,passive:false});
+        events.addEventListener('pointerup',e=>end('up',e.pointerId,e.clientX,e.clientY),{capture:true,passive:true});
+        events.addEventListener('pointercancel',e=>end('cancel',e.pointerId,e.clientX,e.clientY),{capture:true,passive:true});
+      }else{
+        canvas.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.changedTouches[0];begin(t.identifier,t.clientX,t.clientY);},{capture:true,passive:true});
+        events.addEventListener('touchmove',e=>{for(const t of e.changedTouches)move(t.identifier,t.clientX,t.clientY,e);},{capture:true,passive:false});
+        events.addEventListener('touchend',e=>{for(const t of e.changedTouches)end('up',t.identifier,t.clientX,t.clientY);},{capture:true,passive:true});
+        events.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)end('cancel',t.identifier,t.clientX,t.clientY);},{capture:true,passive:true});
+      }
+      canvas.addEventListener('wheel',e=>{if(!instance.Module.dawnScrollReceiver)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();const unit=e.deltaMode===1?18:e.deltaMode===2?canvas.clientHeight:1;send('wheel',-1,e.clientX,e.clientY,e.deltaY*unit,(e.deltaX||0)*unit);},{capture:true,passive:false});
+      events.addEventListener('blur',()=>{if(active)end('cancel',active.id,active.x,active.y);});
+      return true;
+    }
+    // END DAWN RAW SCROLL INPUT
     const config={
-      dataUrl:'Build/6cd038252611b7ae06058d49a25e4f06.data.unityweb',frameworkUrl:'Build/b54995036d8f907b6e87d652f1ade155.framework.js.unityweb',codeUrl:'Build/6372d52e3392dac91ea7ec8d67abf830.wasm.unityweb',
+      dataUrl:'Build/86fc63777927fd3dd3ad90b0db562c71.data.unityweb',frameworkUrl:'Build/2356161f17151707049b0692fdc36252.framework.js.unityweb',codeUrl:'Build/13728b882f960a0559892bb9675b9625.wasm.unityweb',
       streamingAssetsUrl:'StreamingAssets',companyName:'Dawn',productName:'Dawn Arena',productVersion:'1.0',
       matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),
       showBanner:(text,type)=>{if(type==='error')fail('실행 중 문제가 발생했어요.\n'+text);}
     };
-    const loader=document.createElement('script');loader.src='Build/3d965fc5e9a964104ad0d08dc4daf778.loader.js';
+    const loader=document.createElement('script');loader.src='Build/aabcea7bf289f215fe34b92ad3916660.loader.js';
     loader.onload=()=>createUnityInstance(canvas,config,value=>{document.getElementById('progress').value=value;message.textContent='불러오는 중 · '+Math.round(value*100)+'%';}).then(instance=>{window.dawnUnity=instance;loading.style.display='none';
-      let releaseTouch;
-      canvas.addEventListener('pointerdown',event=>{if(event.pointerType==='touch'){clearTimeout(releaseTouch);instance.Module.dawnTouchActive=1;}},{passive:true});
-      const endTouch=()=>{clearTimeout(releaseTouch);releaseTouch=setTimeout(()=>{instance.Module.dawnTouchActive=0;},250);};
-      canvas.addEventListener('pointerup',endTouch,{passive:true});canvas.addEventListener('pointercancel',endTouch,{passive:true});
+      window.dawnScrollBridge=bindDawnScroll(canvas,instance);
     }).catch(error=>fail('실행할 수 없어요. 최신 Chrome 또는 Safari에서 다시 열어주세요.\n'+String(error)));
     loader.onerror=()=>fail('파일을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해주세요.');document.body.appendChild(loader);
   </script>
