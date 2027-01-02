@@ -50,12 +50,12 @@
     }
     // END DAWN RAW SCROLL INPUT
     const config={
-      dataUrl:'Build/1dad3274f542331391a6cd01dde64ede.data.unityweb',frameworkUrl:'Build/2356161f17151707049b0692fdc36252.framework.js.unityweb',codeUrl:'Build/fa0a929211004078d1a36077a487dcfc.wasm.unityweb',
+      dataUrl:'Build/d24514a8f04257f8acba962feda2d6ce.data.unityweb',frameworkUrl:'Build/2356161f17151707049b0692fdc36252.framework.js.unityweb',codeUrl:'Build/eff5e5789954cf500efa52680baa08d2.wasm.unityweb',
       streamingAssetsUrl:'StreamingAssets',companyName:'Dawn',productName:'Dawn Arena',productVersion:'1.0',
       matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),
       showBanner:(text,type)=>{if(type==='error')fail('실행 중 문제가 발생했어요.\n'+text);}
     };
-    const loader=document.createElement('script');loader.src='Build/475d0e758e903c25aa652e6d0fffa15c.loader.js';
+    const loader=document.createElement('script');loader.src='Build/09fd8222a3a19bd74da2b4fbd1c56fb1.loader.js';
     loader.onload=()=>createUnityInstance(canvas,config,value=>{document.getElementById('progress').value=value;message.textContent='불러오는 중 · '+Math.round(value*100)+'%';}).then(instance=>{window.dawnUnity=instance;loading.style.display='none';
       window.dawnScrollBridge=bindDawnScroll(canvas,instance);
     }).catch(error=>fail('실행할 수 없어요. 최신 Chrome 또는 Safari에서 다시 열어주세요.\n'+String(error)));
