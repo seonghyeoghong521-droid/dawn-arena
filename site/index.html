@@ -49,15 +49,61 @@
       return true;
     }
     // END DAWN RAW SCROLL INPUT
+    // BEGIN DAWN NATIVE TEXT INPUT
+    function bindDawnNativeText(canvas,instance,doc=document,events=window){
+      const supported=!(events.matchMedia&&events.matchMedia('(pointer:coarse)').matches)&&!(events.navigator&&events.navigator.maxTouchPoints>0&&!(events.matchMedia&&events.matchMedia('(pointer:fine)').matches));
+      let active=null,input=null,composing=false,lastSent=null;
+      const send=(kind,key='',reverse=false)=>{
+        if(!active||!input)return;const value=input.value;
+        if(kind==='input'&&value===lastSent)return;
+        const receiver=instance.Module.dawnTextReceiver;if(!receiver)return;
+        lastSent=value;instance.SendMessage(receiver,'ReceiveBrowserText',JSON.stringify({id:active.id,kind,value,selectionStart:input.selectionStart||0,selectionEnd:input.selectionEnd||0,key,reverse}));
+      };
+      const place=()=>{
+        if(!active||!input)return;const r=canvas.getBoundingClientRect();
+        Object.assign(input.style,{left:(r.left+active.x*r.width)+'px',top:(r.top+active.y*r.height)+'px',width:Math.max(12,active.width*r.width)+'px',height:Math.max(20,active.height*r.height)+'px',fontSize:Math.max(12,(active.fontSize||.04)*r.width)+'px'});
+      };
+      const remove=()=>{const old=input;active=null;input=null;composing=false;lastSent=null;if(old){old.remove();}};
+      const finish=(key='',reverse=false)=>{if(!active)return;const id=active.id;send('end',key,reverse);if(active&&active.id===id)remove();};
+      const api={supported,open(packet){
+        if(!supported)return false;if(active)finish('blur');
+        active=packet;composing=false;lastSent=packet.value||'';input=doc.createElement(packet.multiline?'textarea':'input');
+        if(!packet.multiline)input.type=packet.password?'password':'text';
+        input.value=packet.value||'';input.maxLength=packet.maxLength>=0?packet.maxLength:524288;
+        input.setAttribute('aria-label',packet.label||'텍스트 입력');input.setAttribute('lang','ko');input.autocomplete='off';input.spellcheck=false;input.autocapitalize='off';
+        Object.assign(input.style,{position:'fixed',zIndex:'2147483000',margin:'0',padding:'3px 7px',border:'0',borderRadius:'4px',outline:'2px solid #c38d40',background:packet.background||'#fff1d1',color:packet.color||'#463125',caretColor:packet.color||'#463125',boxSizing:'border-box',fontFamily:'"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif',fontWeight:'600',lineHeight:'normal',resize:'none',touchAction:'auto'});
+        input.addEventListener('compositionstart',()=>{composing=true;});
+        input.addEventListener('compositionend',()=>{composing=false;send('input');});
+        input.addEventListener('input',e=>{if(!composing&&!e.isComposing)send('input');});
+        input.addEventListener('keydown',e=>{
+          e.stopPropagation();if(composing||e.isComposing||e.keyCode===229)return;
+          if(e.key==='Tab'){e.preventDefault();finish('Tab',e.shiftKey);}
+          else if(e.key==='Escape'||e.key==='Enter'&&!packet.multiline){e.preventDefault();finish(e.key);}
+        });
+        input.addEventListener('keyup',e=>e.stopPropagation());input.addEventListener('keypress',e=>e.stopPropagation());
+        input.addEventListener('blur',()=>{if(active)finish('blur');});
+        doc.body.appendChild(input);place();input.focus({preventScroll:true});
+        const end=input.value.length;input.setSelectionRange(Math.min(end,Math.max(0,packet.selectionStart??end)),Math.min(end,Math.max(0,packet.selectionEnd??end)));return true;
+      },update(packet){
+        if(!active||packet.id!==active.id||!input)return;
+        Object.assign(active,packet);place();
+        if(packet.kind!=='geometry'&&!composing&&input.value!==packet.value){const start=input.selectionStart,end=input.selectionEnd;input.value=packet.value||'';input.setSelectionRange(Math.min(start,input.value.length),Math.min(end,input.value.length));lastSent=input.value;}
+      },close(id){if(active&&active.id===id)remove();},focused(){return !!input&&doc.activeElement===input;}};
+      doc.addEventListener('pointerdown',e=>{if(active&&e.target!==input)finish('blur');},{capture:true,passive:true});
+      events.addEventListener('resize',place);events.addEventListener('scroll',place,{capture:true,passive:true});
+      return api;
+    }
+    // END DAWN NATIVE TEXT INPUT
     const config={
-      dataUrl:'Build/d24514a8f04257f8acba962feda2d6ce.data.unityweb',frameworkUrl:'Build/2356161f17151707049b0692fdc36252.framework.js.unityweb',codeUrl:'Build/eff5e5789954cf500efa52680baa08d2.wasm.unityweb',
+      dataUrl:'Build/57ef17052af338b9e7c23495152814f9.data.unityweb',frameworkUrl:'Build/1a0dd230ee8722e480aea992d759c753.framework.js.unityweb',codeUrl:'Build/8d829b8051874268a787788afd8fdbfe.wasm.unityweb',
       streamingAssetsUrl:'StreamingAssets',companyName:'Dawn',productName:'Dawn Arena',productVersion:'1.0',
       matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),
       showBanner:(text,type)=>{if(type==='error')fail('실행 중 문제가 발생했어요.\n'+text);}
     };
-    const loader=document.createElement('script');loader.src='Build/09fd8222a3a19bd74da2b4fbd1c56fb1.loader.js';
+    const loader=document.createElement('script');loader.src='Build/e7a54a4b01b4dcad35d15f9c5ebbef9f.loader.js';
     loader.onload=()=>createUnityInstance(canvas,config,value=>{document.getElementById('progress').value=value;message.textContent='불러오는 중 · '+Math.round(value*100)+'%';}).then(instance=>{window.dawnUnity=instance;loading.style.display='none';
       window.dawnScrollBridge=bindDawnScroll(canvas,instance);
+      window.dawnTextInput=bindDawnNativeText(canvas,instance);
     }).catch(error=>fail('실행할 수 없어요. 최신 Chrome 또는 Safari에서 다시 열어주세요.\n'+String(error)));
     loader.onerror=()=>fail('파일을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해주세요.');document.body.appendChild(loader);
   </script>
